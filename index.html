@@ -103,7 +103,7 @@ nav button.on{color:#c8102e}
 
   <label>Reference photo</label><input type="file" id="photo" accept="image/*">
 
-  <label>…or import a DXF drawing (DWG: save as DXF first)</label><input type="file" id="dxfIn">
+  <label>â€¦or import a DXF drawing (DWG: save as DXF first)</label><input type="file" id="dxfIn">
   <div id="dxfWrap" hidden>
    <div id="dxfInfo" class="muted"></div>
    <canvas id="dxfC" class="pv"></canvas>
@@ -130,13 +130,13 @@ nav button.on{color:#c8102e}
   <b>2. Cut-out analysis (photo)</b>
   <div class="muted">Flattened photo</div><canvas id="flat" class="pv"></canvas>
   <div class="muted">Detected: metal = dark grey, cut-outs = white</div><canvas id="mask" class="pv"></canvas>
-  <label>Metal is…</label>
+  <label>Metal isâ€¦</label>
   <select id="metalDark"><option value="1">Darker than the cut-outs</option><option value="0">Lighter than the cut-outs</option></select>
   <label>Threshold <span id="thrV"></span></label><input type="range" id="thr" min="0" max="255" value="128">
   <label><input type="checkbox" id="shade">Even out uneven lighting / shadows</label>
   <div id="openOut" style="margin-top:8px"></div>
   <button class="sec" id="btnUse">Use this open area for net-weight pricing</button>
-  <label>Ignore details smaller than (mm²)</label><input id="minA" type="text" inputmode="decimal" value="4">
+  <label>Ignore details smaller than (mmÂ²)</label><input id="minA" type="text" inputmode="decimal" value="4">
   <button class="sec" id="btnTrace">Trace outlines (cut length &amp; pierces)</button>
   <div id="traceOut" class="muted"></div>
   <label><input type="checkbox" id="incPrev" checked>Show cut preview on PDF quote</label>
@@ -149,10 +149,10 @@ nav button.on{color:#c8102e}
    <div><label>Thickness (mm)</label><input id="t" type="text" inputmode="decimal" value="3"></div>
    <div><label>Quantity</label><input id="q" type="text" inputmode="numeric" value="1"></div>
   </div>
-  <label>Charge material on…</label>
+  <label>Charge material onâ€¦</label>
   <select id="basis">
-   <option value="gross">Panel weight – full rectangle</option>
-   <option value="net">Panel weight – net after cut-outs</option>
+   <option value="gross">Panel weight â€“ full rectangle</option>
+   <option value="net">Panel weight â€“ net after cut-outs</option>
    <option value="share">Share of sheet(s) used (includes waste)</option>
    <option value="full">Whole sheets (rounded up)</option>
   </select>
@@ -175,7 +175,7 @@ nav button.on{color:#c8102e}
  <div class="card" id="pricecard">
   <b>4. Price to charge (this item)</b>
   <div class="muted" id="calcNote"></div>
-  <label>Price to charge (before VAT) – type your own price</label>
+  <label>Price to charge (before VAT) â€“ type your own price</label>
   <input id="price" type="text" inputmode="decimal">
   <button class="sec" id="btnReset">Reset to calculated price</button>
   <div class="muted" id="priceNote"></div>
@@ -183,7 +183,7 @@ nav button.on{color:#c8102e}
 
  <div class="card">
   <b>5. Extra lines (whole quote, optional)</b>
-  <div class="muted">Delivery, installation, design fee or a discount. They are added to the quote before VAT. Set your usual amounts in Settings → Extra-line presets.</div>
+  <div class="muted">Delivery, installation, design fee or a discount. They are added to the quote before VAT. Set your usual amounts in Settings â†’ Extra-line presets.</div>
   <div id="exList"></div>
   <div id="exBtns" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
  </div>
@@ -194,7 +194,7 @@ nav button.on{color:#c8102e}
   <b>6. Quote details (shown on the PDF)</b>
   <label>Job description</label><textarea id="desc" rows="2" placeholder="e.g. Lounge feature wall, 4 panels"></textarea>
   <div class="row">
-   <div><label>Estimated lead time</label><input id="lead" placeholder="e.g. 7–10 working days"></div>
+   <div><label>Estimated lead time</label><input id="lead" placeholder="e.g. 7â€“10 working days"></div>
    <div><label>Deposit % (0 = none)</label><input id="dep" type="text" inputmode="decimal"></div>
   </div>
   <label>Quote status</label><select id="status"></select>
@@ -223,17 +223,19 @@ nav button.on{color:#c8102e}
 
 <!-- ============ SETTINGS ============ -->
 <section id="v-set" hidden>
- <div class="card"><b>Materials</b><div class="muted">name · density kg/m³ · R per kg</div><div id="sMat"></div><button class="sec" onclick="addRow('materials')">+ Add</button></div>
- <div class="card"><b>Sheet sizes</b><div class="muted">name · width mm · height mm</div><div id="sSheet"></div><button class="sec" onclick="addRow('sheets')">+ Add</button>
+ <div class="card"><b>Materials</b><div class="muted">name Â· density kg/mÂ³ Â· R per kg</div><div id="sMat"></div><button class="sec" onclick="addRow('materials')">+ Add</button></div>
+ <div class="card"><b>Sheet sizes</b><div class="muted">name Â· width mm Â· height mm</div><div id="sSheet"></div><button class="sec" onclick="addRow('sheets')">+ Add</button>
   <div class="row">
    <div><label>Default gap between panels (mm)</label><input data-k="gap" type="text" inputmode="decimal"></div>
    <div><label>Sheet edge margin (mm)</label><input data-k="edge" type="text" inputmode="decimal"></div>
   </div>
  </div>
- <div class="card"><b>Finishes</b><div class="muted">name · cost factor (1.25 = +25%)</div><div id="sFin"></div><button class="sec" onclick="addRow('finishes')">+ Add</button></div>
- <div class="card"><b>Complexity</b><div class="muted">name · cost factor</div><div id="sCpx"></div><button class="sec" onclick="addRow('complexity')">+ Add</button></div>
- <div class="card"><b>Extra-line presets</b><div class="muted">name · Charge or Discount · default amount (R). They show as quick-add buttons on the quote.</div><div id="sPre"></div><button class="sec" onclick="addPre()">+ Add</button></div>
+ <div class="card"><b>Finishes</b><div class="muted">name Â· cost factor (1.25 = +25%)</div><div id="sFin"></div><button class="sec" onclick="addRow('finishes')">+ Add</button></div>
+ <div class="card"><b>Complexity</b><div class="muted">name Â· cost factor</div><div id="sCpx"></div><button class="sec" onclick="addRow('complexity')">+ Add</button></div>
+ <div class="card"><b>Extra-line presets</b><div class="muted">name Â· Charge or Discount Â· default amount (R). They show as quick-add buttons on the quote.</div><div id="sPre"></div><button class="sec" onclick="addPre()">+ Add</button></div>
  <div class="card"><b>Pricing rules</b>
+  <label>Default margin % for new quotes</label><input data-k="mg" type="text" inputmode="decimal">
+  <label>Add VAT on new quotes?</label><select data-k="vatDef"><option value="1">Yes</option><option value="0">No</option></select>
   <label>VAT %</label><input data-k="vat" type="text" inputmode="decimal">
   <label>Minimum charge per item (R, before VAT)</label><input data-k="min" type="text" inputmode="decimal">
   <label>Cut rate (R per metre of cut, 0 = off)</label><input data-k="cutRate" type="text" inputmode="decimal">
@@ -242,7 +244,7 @@ nav button.on{color:#c8102e}
   <label>Default: round calculated price up to</label>
   <select data-k="round"><option value="0">No rounding</option><option value="10">R10</option><option value="50">R50</option><option value="100">R100</option></select>
   <label>Default deposit % on PDF (0 = none)</label><input data-k="dep" type="text" inputmode="decimal">
-  <label>Default lead time text</label><input data-k="lead" placeholder="e.g. 7–10 working days">
+  <label>Default lead time text</label><input data-k="lead" placeholder="e.g. 7â€“10 working days">
   <label>Follow up "Sent" quotes after (days)</label><input data-k="fuDays" type="text" inputmode="numeric">
  </div>
  <div class="card"><b>Business &amp; quote</b>
@@ -266,7 +268,7 @@ nav button.on{color:#c8102e}
   <button class="sec" id="bExpAll" style="width:100%">Backup everything (settings, clients, quotes)</button>
   <button class="sec" id="bImpAll" style="width:100%">Restore backup</button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div class="muted">App version 6 (multiple items, follow-ups, extra-line presets, job card)</div>
+  <div class="muted">App version 7 (safer saved quotes, cutting warning, autosave)</div>
  </div>
 </section>
 </main>
@@ -284,32 +286,74 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const R=n=>"R "+n.toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
 // number parser: accepts 1.6 and 1,6
 const N=v=>{const x=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
-const NUMK=['vat','min','cutRate','pierce','validity','next','gap','edge','round','dep','fuDays'];
+const NUMK=['mg','vat','min','cutRate','pierce','validity','next','gap','edge','round','dep','fuDays'];
 const r1=v=>String(Math.round(v*10)/10);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 const STAT=['Draft','Sent','Accepted','Rejected','Invoiced'],SCOL={Draft:'#777',Sent:'#0a58ca',Accepted:'#1a7f37',Rejected:'#c8102e',Invoiced:'#6f42c1'};
 const DEF={
  materials:[{n:"Mild steel",d:7850,r:30},{n:"Stainless steel",d:7900,r:90},{n:"Aluminium",d:2700,r:80}],
- sheets:[{n:"2450 × 1225",w:2450,h:1225},{n:"3000 × 1500",w:3000,h:1500},{n:"1550 × 1225",w:1550,h:1225},{n:"2500 × 1250",w:2500,h:1250}],
+ sheets:[{n:"2450 Ã— 1225",w:2450,h:1225},{n:"3000 Ã— 1500",w:3000,h:1500},{n:"1550 Ã— 1225",w:1550,h:1225},{n:"2500 Ã— 1250",w:2500,h:1250}],
  gap:5,edge:10,
  finishes:[{n:"None (raw)",f:1},{n:"Powder coat",f:1.25},{n:"Painted",f:1.2},{n:"Galvanised",f:1.3},{n:"Brushed / polished",f:1.4}],
  complexity:[{n:"Simple",f:1},{n:"Medium",f:1.15},{n:"Complex",f:1.3}],
  presets:[{n:"Delivery",a:0,neg:false},{n:"Installation",a:0,neg:false},{n:"Design fee",a:0,neg:false},{n:"Discount",a:0,neg:true}],
- vat:15,min:0,cutRate:0,pierce:0,validity:7,prefix:"Q-",next:1,round:0,dep:50,lead:"",fuDays:3,
+ mg:20,vatDef:'1',vat:15,min:0,cutRate:0,pierce:0,validity:7,prefix:"Q-",next:1,round:0,dep:50,lead:"",fuDays:3,
  biz:"My Laser Workshop",addr:"",vatNo:"",bank:"",terms:"Quote valid for the period shown. 50% deposit required. Final price subject to approved design.",logo:""
 };
 let S;
 try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('lq2')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
 const save=()=>localStorage.setItem('lq2',JSON.stringify(S));
+
+/* ================= permanent IDs for materials, sheets, finishes, complexity ================= */
+const KINDS={mat:{list:'materials',calc:'m',label:'Material'},fin:{list:'finishes',calc:'fi',label:'Finish'},cpx:{list:'complexity',calc:'cx',label:'Complexity'},sheet:{list:'sheets',calc:'shI',label:'Sheet size'}};
+const MISSING='__missing';
+const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function ensureIds(){
+ let changed=false;
+ Object.values(KINDS).forEach(K=>{const seen=new Set();S[K.list].forEach(x=>{if(!x.id||seen.has(x.id)){x.id=newId();changed=true}seen.add(x.id)})});
+ if(changed)save();
+}
+ensureIds();
+/* What a quote item points at. Match by ID, then by exact name. Never fall back to another entry. */
+function resolve(it,k){
+ const K=KINDS[k],list=S[K.list],ref=it.ref&&it.ref[k];
+ const name=ref?ref.n:it[k];
+ const o=(ref&&ref.id&&list.find(x=>x.id===ref.id))||list.find(x=>x.n===name);
+ if(o)return{o,status:o.n===name?'ok':'renamed',was:name};
+ const snap=ref||(it.calc&&it.calc[K.calc])||{n:name||'(unknown)',d:0,r:0,f:1,w:0,h:0};
+ return{o:snap,status:'missing',was:snap.n};
+}
+/* remember what the item uses. A rename stays flagged until it is accepted. */
+function setRef(it,k,id){
+ if(id===MISSING){const m=resolve(it,k);if(m.status==='missing'){it.ref=Object.assign({},it.ref,{[k]:Object.assign({},m.o)});it[k]=m.o.n}return}
+ const o=S[KINDS[k].list].find(x=>x.id===id);if(!o)return;
+ const had=(it.ref&&it.ref[k])||it[k],prev=had?resolve(it,k):null;
+ const ref=Object.assign({},o);
+ if(prev&&prev.o===o&&prev.status==='renamed')ref.n=prev.was;
+ it.ref=Object.assign({},it.ref,{[k]:ref});it[k]=o.n;
+}
+function acceptRenames(list){
+ list.forEach(it=>Object.keys(KINDS).forEach(k=>{const m=resolve(it,k);if(m.status==='renamed'){it.ref=Object.assign({},it.ref,{[k]:Object.assign({},m.o)});it[k]=m.o.n}}));
+}
+const anyMissing=()=>items.some(it=>Object.keys(KINDS).some(k=>resolve(it,k).status==='missing'));
+/* build one dropdown for the current item (option values are IDs) */
+function fillSel(k){
+ const it=items[cur];if(!it)return;
+ const m=resolve(it,k),miss=m.status==='missing';
+ $(k).innerHTML=(miss?`<option value="${MISSING}">âš  Missing: ${esc(m.was)} â€“ choose one</option>`:'')+S[KINDS[k].list].map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('');
+ $(k).value=miss?MISSING:m.o.id;
+}
 $('status').innerHTML=STAT.map(s=>`<option>${s}</option>`).join('');
 $('hs').innerHTML='<option value="all">All quotes</option><option value="open">Open (Draft + Sent)</option>'+STAT.map(s=>`<option>${s}</option>`).join('');
 
 /* ================= items ================= */
-function newItem(o){return Object.assign({name:'',w:'1200',h:'600',t:'3',q:'1',mat:S.materials[0].n,fin:S.finishes[0].n,cpx:S.complexity[0].n,basis:'gross',open:'30',sheet:S.sheets[0].n,gap:String(S.gap),edge:String(S.edge),rnd:String(S.round),
+function newItem(o){return Object.assign({name:'',w:'1200',h:'600',t:'3',q:'1',mat:S.materials[0].n,fin:S.finishes[0].n,cpx:S.complexity[0].n,basis:'gross',open:'30',sheet:S.sheets[0].n,ref:null,gap:String(S.gap),edge:String(S.edge),rnd:String(S.round),
  pm:false,pv:'',priceVal:null,src:'photo',photo:'',corners:null,thr:null,md:'1',shade:false,minA:'4',incPrev:true,incPrev2:true,
  loops:null,cutLen:0,fdims:{w:0,h:0},openPct:0,dxfName:'',prev:null,calc:null},o||{})}
 let items=[newItem()],cur=0,loading=false,loadSeq=0;
+/* settings a new item copies from the previous one (missing entries are not copied) */
+function carry(p,keys){const o={ref:{}};keys.forEach(k=>{if(!p)return;if(KINDS[k]){const m=resolve(p,k);if(m.status!=='missing'){o[k]=m.o.n;o.ref[k]=Object.assign({},m.o)}}else o[k]=p[k]});return o}
 const lbl=(it,i)=>(it.name&&String(it.name).trim())||('Item '+(i+1));
 
 /* ================= IndexedDB ================= */
@@ -351,9 +395,8 @@ const setBadge=n=>{$('t-hist').textContent=n?'History ('+n+')':'History'};
 async function fuBadge(){try{const now=Date.now(),lim=fuLim();setBadge((await dbAll('quotes')).filter(q=>q.status==='Sent'&&now-(q.sentAt||q.date)>=lim).length)}catch(e){}}
 
 /* ================= settings UI ================= */
-function fill(sel,arr){let v=+sel.value||0;if(v>=arr.length)v=0;sel.innerHTML=arr.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('');sel.value=v}
-function fillAll(){fill($('mat'),S.materials);fill($('fin'),S.finishes);fill($('cpx'),S.complexity);fill($('sheet'),S.sheets);renderPresetBtns()}
-function rows(k,cols){return S[k].map((m,i)=>`<div class="srow">${cols.map(c=>`<input ${c==='n'?'style="flex:2"':'inputmode="decimal"'} value="${esc(m[c])}" onchange="eRow('${k}',${i},'${c}',this.value)">`).join('')}<button class="x" onclick="delRow('${k}',${i})">✕</button></div>`).join('')}
+function fillAll(){Object.keys(KINDS).forEach(fillSel);renderPresetBtns()}
+function rows(k,cols){return S[k].map((m,i)=>`<div class="srow">${cols.map(c=>`<input ${c==='n'?'style="flex:2"':'inputmode="decimal"'} value="${esc(m[c])}" onchange="eRow('${k}',${i},'${c}',this.value)">`).join('')}<button class="x" onclick="delRow('${k}',${i})">âœ•</button></div>`).join('')}
 function renderSettings(){
  $('sMat').innerHTML=rows('materials',['n','d','r']);
  $('sSheet').innerHTML=rows('sheets',['n','w','h']);
@@ -364,12 +407,12 @@ function renderSettings(){
  $('logoPrev').hidden=!S.logo;if(S.logo)$('logoPrev').src=S.logo;
  bk();
 }
-function eRow(k,i,f,v){S[k][i][f]=f==='n'?v:N(v);save();fillAll();calc()}
-function delRow(k,i){if(S[k].length>1){S[k].splice(i,1);save();renderSettings();fillAll();calc()}}
-function addRow(k){S[k].push(k==='materials'?{n:"New",d:7850,r:30}:k==='sheets'?{n:"New sheet",w:2500,h:1250}:{n:"New",f:1});save();renderSettings();fillAll()}
+function eRow(k,i,f,v){S[k][i][f]=f==='n'?v:N(v);save();if(!curId)acceptRenames(items);fillAll();calc()}
+function delRow(k,i){if(S[k].length>1&&confirm('Delete "'+S[k][i].n+'"?\n\nQuotes that use it will ask you to choose a replacement.')){S[k].splice(i,1);save();renderSettings();fillAll();calc()}}
+function addRow(k){S[k].push(Object.assign({id:newId()},k==='materials'?{n:"New",d:7850,r:30}:k==='sheets'?{n:"New sheet",w:2500,h:1250}:{n:"New",f:1}));save();renderSettings();fillAll();calc()}
 /* extra-line presets */
 function renderPresets(){
- $('sPre').innerHTML=S.presets.map((p,i)=>`<div class="srow"><input style="flex:2" value="${esc(p.n)}" onchange="ePre(${i},'n',this.value)"><select onchange="ePre(${i},'neg',this.value==='1')"><option value="0" ${p.neg?'':'selected'}>Charge</option><option value="1" ${p.neg?'selected':''}>Discount</option></select><input inputmode="decimal" placeholder="R" value="${esc(p.a||'')}" onchange="ePre(${i},'a',this.value)"><button class="x" onclick="delPre(${i})">✕</button></div>`).join('');
+ $('sPre').innerHTML=S.presets.map((p,i)=>`<div class="srow"><input style="flex:2" value="${esc(p.n)}" onchange="ePre(${i},'n',this.value)"><select onchange="ePre(${i},'neg',this.value==='1')"><option value="0" ${p.neg?'':'selected'}>Charge</option><option value="1" ${p.neg?'selected':''}>Discount</option></select><input inputmode="decimal" placeholder="R" value="${esc(p.a||'')}" onchange="ePre(${i},'a',this.value)"><button class="x" onclick="delPre(${i})">âœ•</button></div>`).join('');
 }
 function ePre(i,f,v){S.presets[i][f]=f==='n'?v:f==='a'?N(v):!!v;save();renderPresetBtns()}
 function delPre(i){S.presets.splice(i,1);save();renderPresets();renderPresetBtns()}
@@ -398,9 +441,12 @@ $('bImpSet').onclick=()=>{impMode='set';$('impFile').click()};
 $('bImpAll').onclick=()=>{impMode='all';$('impFile').click()};
 $('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
  try{const o=JSON.parse(await f.text());
-  if(impMode==='set'){S=Object.assign(JSON.parse(JSON.stringify(DEF)),o.settings||o)}
-  else{S=Object.assign(JSON.parse(JSON.stringify(DEF)),o.settings||{});for(const c of o.clients||[])await dbPut('clients',c);for(const q of o.quotes||[])await dbPut('quotes',q);clients=await dbAll('clients');dl()}
-  save();renderSettings();fillAll();$('gap').value=S.gap;$('edge').value=S.edge;calc();bk();alert('Imported.')}catch(err){alert('That file could not be read.')}};
+  flushTrace();syncOut();
+  const ownNext=S.next,ownPrefix=S.prefix;let fileNext;
+  if(impMode==='set'){const inc=o.settings||o;fileNext=inc.next;S=Object.assign(JSON.parse(JSON.stringify(DEF)),inc);S.prefix=ownPrefix}
+  else{const inc=o.settings||{};fileNext=inc.next;S=Object.assign(JSON.parse(JSON.stringify(DEF)),inc);for(const c of o.clients||[])await dbPut('clients',c);for(const q of o.quotes||[])await dbPut('quotes',q);clients=await dbAll('clients');dl()}
+  S.next=await safeNext(ownNext,fileNext);
+  ensureIds();save();fillAll();renderSettings();$('gap').value=S.gap;$('edge').value=S.edge;calc();bk();alert('Imported. Next quote number: '+numStr(S.next))}catch(err){alert('That file could not be read.')}};
 
 /* ================= tabs ================= */
 function tab(n){['quote','hist','set'].forEach(k=>{$('v-'+k).hidden=k!==n;$('t-'+k).classList.toggle('on',k===n)});
@@ -413,7 +459,7 @@ function fitSheet(w,h,sw,sh,gap,edge){
  const n1=c(w,h),n2=c(h,w);
  return n2>n1?{n:n2,rot:true}:{n:n1,rot:false};
 }
-function pickSheet(i){$('sheet').value=i;calc()}
+function pickSheet(id){$('sheet').value=id;calc()}
 function sheetPanel(w,h,t,m,q,gap,edge,sel){
  if(!(w>0&&h>0&&t>0)){$('sheetInfo').innerHTML='<span class="muted">Enter size and thickness to see sheet usage.</span>';return}
  let best=-1,bc=1e18;
@@ -423,13 +469,13 @@ function sheetPanel(w,h,t,m,q,gap,edge,sel){
   if(f.n>0&&cost<bc-1e-9){bc=cost;best=i}
   return{s,f,ns,cost,waste,kgS}});
  const any=info.some(x=>x.f.n>0);
- $('sheetInfo').innerHTML=(any?'':'<div class="warn">⚠ This panel is bigger than every sheet size.</div>')+
+ $('sheetInfo').innerHTML=(any?'':'<div class="warn">âš  This panel is bigger than every sheet size.</div>')+
  `<table><tr><th>Sheet</th><th>Per sheet</th><th>Waste</th><th>Sheets</th><th>Material</th><th></th></tr>`+
- info.map((x,i)=>`<tr style="${i==sel?'font-weight:700':''}"><td>${esc(x.s.n)}</td>`+
-  (x.f.n>0?`<td>${x.f.n}${x.f.rot?'↻':''}</td><td>${x.waste.toFixed(0)}%</td><td>${x.ns}</td><td>${R(x.cost)}${i===best?' ★':''}</td>`
+ info.map((x,i)=>`<tr style="${x.s.id===sel?'font-weight:700':''}"><td>${esc(x.s.n)}</td>`+
+  (x.f.n>0?`<td>${x.f.n}${x.f.rot?'â†»':''}</td><td>${x.waste.toFixed(0)}%</td><td>${x.ns}</td><td>${R(x.cost)}${i===best?' â˜…':''}</td>`
           :`<td colspan="4" class="warn">too big</td>`)+
-  `<td>${i==sel?'✔':`<button class="sm" onclick="pickSheet(${i})">Use</button>`}</td></tr>`).join('')+
- `</table><div class="muted">Material = whole sheets needed for the quantity, at your R/kg. ★ = cheapest. ↻ = panel turned 90°. Gap ${gap} mm, edge margin ${edge} mm.</div>`;
+  `<td>${x.s.id===sel?'âœ”':`<button class="sm" onclick="pickSheet('${x.s.id}')">Use</button>`}</td></tr>`).join('')+
+ `</table><div class="muted">Material = whole sheets needed for the quantity, at your R/kg. â˜… = cheapest. â†» = panel turned 90Â°. Gap ${gap} mm, edge margin ${edge} mm.</div>`;
 }
 
 /* ================= extra lines ================= */
@@ -437,7 +483,7 @@ let extras=[];
 function renderExtras(){
  $('exList').innerHTML=extras.map((e,i)=>`<div class="exrow"><input placeholder="Description (e.g. Delivery)" value="${esc(e.d)}" oninput="exs(${i},'d',this.value)">
  <div class="srow" style="margin-top:6px"><select onchange="exs(${i},'neg',this.value==='1')"><option value="0" ${e.neg?'':'selected'}>Charge</option><option value="1" ${e.neg?'selected':''}>Discount</option></select>
- <input placeholder="Amount (R)" inputmode="decimal" value="${esc(e.a)}" oninput="exs(${i},'a',this.value)"><button class="x" onclick="exDel(${i})">✕</button></div></div>`).join('');
+ <input placeholder="Amount (R)" inputmode="decimal" value="${esc(e.a)}" oninput="exs(${i},'a',this.value)"><button class="x" onclick="exDel(${i})">âœ•</button></div></div>`).join('');
 }
 function exs(i,k,v){extras[i][k]=v;calc()}
 function exDel(i){extras.splice(i,1);renderExtras();calc()}
@@ -452,10 +498,7 @@ function syncOut(){
  const it=items[cur];if(!it)return;
  it.name=$('iname').value;
  it.w=$('w').value;it.h=$('h').value;it.t=$('t').value;it.q=$('q').value;
- it.mat=(S.materials[$('mat').value]||S.materials[0]).n;
- it.fin=(S.finishes[$('fin').value]||S.finishes[0]).n;
- it.cpx=(S.complexity[$('cpx').value]||S.complexity[0]).n;
- it.sheet=(S.sheets[$('sheet').value]||S.sheets[0]).n;
+ Object.keys(KINDS).forEach(k=>setRef(it,k,$(k).value));
  it.basis=$('basis').value;it.open=$('open').value;it.gap=$('gap').value;it.edge=$('edge').value;it.rnd=$('rnd').value;
  it.pm=priceManual;it.pv=$('price').value;
  it.src=srcMode;it.photo=photoURL;
@@ -466,10 +509,7 @@ function syncOut(){
 }
 /* pure price calculation for one item (no screen access) */
 function priceItem(it,mg){
- const m=S.materials.find(x=>x.n===it.mat)||S.materials[0],
-  fi=S.finishes.find(x=>x.n===it.fin)||S.finishes[0],
-  cx=S.complexity.find(x=>x.n===it.cpx)||S.complexity[0],
-  shI=S.sheets.find(x=>x.n===it.sheet)||S.sheets[0];
+ const m=resolve(it,'mat').o,fi=resolve(it,'fin').o,cx=resolve(it,'cpx').o,shI=resolve(it,'sheet').o;
  const t=N(it.t),q=Math.max(1,Math.round(N(it.q))||1),w=N(it.w),h=N(it.h);
  const basis=it.basis,net=basis==='net',sheetBasis=basis==='share'||basis==='full';
  const gap=String(it.gap==null?'':it.gap).trim()===''?S.gap:N(it.gap);
@@ -493,6 +533,9 @@ function priceItem(it,mg){
 }
 function itemWarns(it,r){
  const W=[];
+ Object.keys(KINDS).forEach(k=>{const x=resolve(it,k),L=KINDS[k].label;
+  if(x.status==='missing')W.push(L+' "'+x.was+'" is no longer in Settings. Choose a replacement before making a PDF.');
+  else if(x.status==='renamed')W.push(L+' was renamed from "'+x.was+'" to "'+x.o.n+'" since you chose it. Check that this is still correct.')});
  if(!(r.w>0&&r.h>0))W.push('Panel width or height is missing.');
  if(!(r.t>0))W.push('Thickness is missing.');
  if(r.w>0&&r.h>0&&r.t>0){
@@ -504,12 +547,14 @@ function itemWarns(it,r){
  if(r.net||it.loops){const op=r.net?N(it.open):(it.openPct||0);
   if(op<3)W.push('Open area is only '+op.toFixed(1)+'%. Check the threshold, drawing or the open area %.');
   else if(op>85)W.push('Open area is very high ('+op.toFixed(1)+'%). Check the threshold, drawing or the open area %.')}
+ if((S.cutRate>0||S.pierce>0)&&!(it.loops&&it.loops.length))W.push('Cutting rates are on, but there is no trace or DXF, so NO cutting charge is included.');
  if(r.price<=0)W.push('The price to charge is R0.');
  return W;
 }
 function calc(){
  if(loading)return D;
  syncOut();
+ items.forEach(it=>Object.keys(KINDS).forEach(k=>{if(!(it.ref&&it.ref[k])){const o=resolve(it,k).o;it.ref=Object.assign({},it.ref,{[k]:Object.assign({},o)})}}));
  const n=items.length,mg=N($('mg').value),rs=items.map(it=>priceItem(it,mg)),r=rs[cur];
  const{m,fi,cx,shI,fit,w,h,t,q,gap,edge,basis,net,fallback,sb,sheetsUsed,kg,tot,mc,fc,cc,cutC,mgn,calcMin,rnd,calcPrice,manual,price,np}=r;
  $('openWrap').hidden=!net;
@@ -528,39 +573,40 @@ function calc(){
  if(extras.some(e=>(String(e.d||'').trim()===''&&N(e.a)!==0)))W.push('An extra line has an amount but no description.');
  if(extras.some(e=>(String(e.d||'').trim()!==''&&N(e.a)===0)))W.push('An extra line has a description but no amount.');
  const wb=$('warns');wb.hidden=!W.length;
- wb.innerHTML=W.length?'<b>⚠ Check before sending</b><ul>'+W.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+ wb.innerHTML=W.length?'<b>âš  Check before sending</b><ul>'+W.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
 
+ queueDraft();
  D={items:rs,n,mg,ex,exSum,itemsSum,cost,sub,vat,vatOn,vatPct:S.vat,total,profit,dep,depAmt,warns:W};
 
  /* item list */
  $('edLine').hidden=n<2;$('edLine').textContent='Editing item '+(cur+1)+' of '+n;
  $('itemList').innerHTML=items.map((it,i)=>{const x=rs[i];
-  return `<div class="itrow ${i===cur?'on':''}" onclick="selItem(${i})"><div><b>${i+1}. ${esc(lbl(it,i))}</b><div class="muted" style="margin:2px 0 0">${x.w>0&&x.h>0?r1(x.w)+'×'+r1(x.h)+' mm':'size?'} ×${x.q} · ${esc(x.matN)} ${x.t||'?'} mm</div></div><div style="text-align:right;white-space:nowrap"><b>${R(x.price)}</b></div></div>`}).join('');
+  return `<div class="itrow ${i===cur?'on':''}" onclick="selItem(${i})"><div><b>${i+1}. ${esc(lbl(it,i))}</b><div class="muted" style="margin:2px 0 0">${x.w>0&&x.h>0?r1(x.w)+'Ã—'+r1(x.h)+' mm':'size?'} Ã—${x.q} Â· ${esc(x.matN)} ${x.t||'?'} mm</div></div><div style="text-align:right;white-space:nowrap"><b>${R(x.price)}</b></div></div>`}).join('');
 
  $('result').innerHTML=`${n>1?`<div class="muted"><b>Item ${cur+1}: ${esc(lbl(items[cur],cur))}</b></div>`:''}<table>
- ${fallback?`<tr><td colspan="2" class="warn">⚠ Panel doesn't fit the selected sheet – charged on panel weight instead</td></tr>`:''}
- ${sb?`<tr><td>Panels per sheet</td><td>${fit.n}${fit.rot?' (turned 90°)':''}</td></tr>
- <tr><td>Sheets charged</td><td>${basis==='full'?sheetsUsed:sheetsUsed.toFixed(2)} × ${esc(shI.n)}</td></tr>`:''}
+ ${fallback?`<tr><td colspan="2" class="warn">âš  Panel doesn't fit the selected sheet â€“ charged on panel weight instead</td></tr>`:''}
+ ${sb?`<tr><td>Panels per sheet</td><td>${fit.n}${fit.rot?' (turned 90Â°)':''}</td></tr>
+ <tr><td>Sheets charged</td><td>${basis==='full'?sheetsUsed:sheetsUsed.toFixed(2)} Ã— ${esc(shI.n)}</td></tr>`:''}
  <tr><td>${sb?'Weight charged per panel':'Weight per panel'+(net?' (net)':'')}</td><td>${kg.toFixed(2)} kg</td></tr>
- <tr><td>Total weight charged (×${q})</td><td>${tot.toFixed(2)} kg</td></tr>
+ <tr><td>Total weight charged (Ã—${q})</td><td>${tot.toFixed(2)} kg</td></tr>
  <tr><td>Material @ ${R(m.r)}/kg</td><td>${R(mc)}</td></tr>
- <tr><td>${esc(fi.n)} (×${fi.f})</td><td>${R(fc-mc)}</td></tr>
- <tr><td>${esc(cx.n)} (×${cx.f})</td><td>${R(cc-fc)}</td></tr>
+ <tr><td>${esc(fi.n)} (Ã—${fi.f})</td><td>${R(fc-mc)}</td></tr>
+ <tr><td>${esc(cx.n)} (Ã—${cx.f})</td><td>${R(cc-fc)}</td></tr>
  ${cutC>0?`<tr><td>Cut length / pierces</td><td>${R(cutC)}</td></tr>`:''}
  <tr><td>Margin ${mg}%</td><td>${R(mgn-r.cost)}</td></tr>
  ${S.min>mgn?`<tr><td>Minimum charge applied</td><td>${R(S.min-mgn)}</td></tr>`:''}
  ${calcPrice-calcMin>0.004?`<tr><td>Rounded up to nearest R${rnd}</td><td>${R(calcPrice-calcMin)}</td></tr>`:''}
  <tr><td><b>Calculated price (before VAT)</b></td><td><b>${R(calcPrice)}</b></td></tr></table>
- <div class="muted">Calculated per panel: ${R(calcPrice/q)}${loops?` · ${srcMode==='dxf'?'DXF':'traced'}: ${np} paths, ≈${(cutLen/1000).toFixed(2)} m cut per panel`:''}</div>`;
+ <div class="muted">Calculated per panel: ${R(calcPrice/q)}${loops?` Â· ${srcMode==='dxf'?'DXF':'traced'}: ${np} paths, â‰ˆ${(cutLen/1000).toFixed(2)} m cut per panel`:''}</div>`;
 
  $('calcNote').textContent='Calculated price: '+R(calcPrice)+' (before VAT)';
  if(manual){const df=price-calcPrice,pc=calcPrice>0?100*df/calcPrice:0;
   $('priceNote').textContent=`You are charging ${R(Math.abs(df))} ${df>=0?'above':'below'} the calculated price (${pc>=0?'+':''}${pc.toFixed(1)}%). Tap Reset to go back.`}
  else $('priceNote').textContent='Using the calculated price. Type a different amount above to override it.';
 
- const note=[n===1?`Per panel: ${R(price/q)} excl. VAT`:'',dep>0?`Deposit ${dep}%: ${R(depAmt)} · Balance: ${R(total-depAmt)}`:''].filter(Boolean).join(' · ');
+ const note=[n===1?`Per panel: ${R(price/q)} excl. VAT`:'',dep>0?`Deposit ${dep}%: ${R(depAmt)} Â· Balance: ${R(total-depAmt)}`:''].filter(Boolean).join(' Â· ');
  $('totals').innerHTML=`<table>
- ${n>1?rs.map((x,i)=>`<tr><td>${i+1}. ${esc(lbl(items[i],i))}${x.q>1?' (×'+x.q+')':''}${x.manual?' – your price':''}</td><td>${R(x.price)}</td></tr>`).join(''):`<tr><td>${manual?'Your price':'Price'}${q>1?' (all '+q+' panels)':''}, excl. VAT</td><td>${R(price)}</td></tr>`}
+ ${n>1?rs.map((x,i)=>`<tr><td>${i+1}. ${esc(lbl(items[i],i))}${x.q>1?' (Ã—'+x.q+')':''}${x.manual?' â€“ your price':''}</td><td>${R(x.price)}</td></tr>`).join(''):`<tr><td>${manual?'Your price':'Price'}${q>1?' (all '+q+' panels)':''}, excl. VAT</td><td>${R(price)}</td></tr>`}
  ${ex.filter(e=>e.d||e.a).map(e=>`<tr><td>${esc(e.d||'Additional charge')}</td><td>${R(e.a)}</td></tr>`).join('')}
  <tr><td>Subtotal</td><td>${R(sub)}</td></tr>
  <tr><td>VAT ${vatOn?S.vat+'%':''}</td><td>${R(vat)}</td></tr></table>
@@ -574,7 +620,7 @@ function calc(){
  <tr><td>Markup on cost</td><td>${mu.toFixed(1)}%</td></tr></table>
  <div class="muted">Extra lines count as pure income here.</div></div>`;
 
- sheetPanel(w,h,t,m,q,gap,edge,+$('sheet').value||0);
+ sheetPanel(w,h,t,m,q,gap,edge,$('sheet').value);
  return D;
 }
 document.querySelectorAll('#v-quote input,#v-quote select,#v-quote textarea').forEach(el=>el.addEventListener('input',()=>{if(el.id==='price')priceManual=true;calc()}));
@@ -592,7 +638,7 @@ function setPhoto(im,url){
  srcC.width=pickC.width=w;srcC.height=pickC.height=h;srcC.getContext('2d').drawImage(im,0,0,w,h);
  photoURL=url||srcC.toDataURL('image/jpeg',.8);
  corners=[[.12,.12],[.88,.12],[.88,.88],[.12,.88]].map(p=>[p[0]*w,p[1]*h]);
- gray=base=metal=null;loops=null;cutLen=0;$('anal').hidden=true;
+ cancelTrace();gray=base=metal=null;loops=null;cutLen=0;$('anal').hidden=true;
  $('pickWrap').hidden=false;redrawPick();calc();
 }
 function redrawPick(){
@@ -672,8 +718,12 @@ function prep(keep){
   $('thr').value=thr;
  }
 }
+let traceT=null;
+function cancelTrace(){clearTimeout(traceT);traceT=null}
+function flushTrace(){if(traceT){cancelTrace();trace()}}
 function updateMask(){
  if(!base)return;
+ const again=!loading&&(!!loops||!!traceT);cancelTrace();
  const T=+$('thr').value,md=$('metalDark').value==='1',n=fw*fh;$('thrV').textContent=T;
  metal=new Uint8Array(n);let m=0;
  const mx=$('mask').getContext('2d'),im=mx.createImageData(fw,fh),d=im.data;
@@ -681,7 +731,8 @@ function updateMask(){
  mx.putImageData(im,0,0);
  openPct=100*(1-m/n);loops=null;cutLen=0;
  $('openOut').innerHTML=`Open area: <b>${openPct.toFixed(1)}%</b> of the panel rectangle`;
- $('traceOut').textContent='Not traced yet';
+ $('traceOut').textContent=again?'Tracing againâ€¦':'Not traced yet';
+ if(again)traceT=setTimeout(()=>{traceT=null;trace()},500);
  calc();
 }
 $('thr').addEventListener('input',updateMask);
@@ -705,6 +756,7 @@ function dpClosed(p,eps){
  return A.slice(0,-1).concat(B.slice(0,-1));
 }
 function trace(){
+ cancelTrace();
  if(!metal)return false;
  const w=fw,h=fh,W2=w+2,K=2*W2+4,P=new Uint8Array(W2*(h+2));
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)P[(y+1)*W2+x+1]=metal[y*w+x];
@@ -729,10 +781,11 @@ function trace(){
   out.push(L);
  }
  loops=out;cutLen=total;
- $('traceOut').textContent=`${loops.length} cut paths (pierces) · ≈${(cutLen/1000).toFixed(2)} m of cut per panel`;
+ $('traceOut').textContent=`${loops.length} cut paths (pierces) Â· â‰ˆ${(cutLen/1000).toFixed(2)} m of cut per panel`;
  calc();return true;
 }
-$('btnTrace').onclick=()=>{$('traceOut').textContent='Tracing…';setTimeout(trace,30)};
+$('minA').addEventListener('change',()=>{if(loops&&metal&&srcMode==='photo')trace()});
+$('btnTrace').onclick=()=>{$('traceOut').textContent='Tracingâ€¦';setTimeout(trace,30)};
 const ensure=()=>{if(!loops&&!trace()){alert('Add a photo (and flatten it) or import a DXF first.');return false}return true};
 
 /* ================= DXF import ================= */
@@ -905,7 +958,7 @@ function dxfProcess(first){
  drawDxfPrev();calc();
 }
 function dxfSummary(nc,no){
- return `<b>${esc(dxfName)}</b><br>Size: <b>${r1(fdims.w)} × ${r1(fdims.h)} mm</b> (width and height filled in for you)<br>${nc} closed paths${no?`, <span style="color:#c8102e"><b>${no} OPEN</b> (red – gaps in drawing)</span>`:''} · Cut length: <b>${(cutLen/1000).toFixed(2)} m</b> · Pierces: <b>${nc+no}</b>`;
+ return `<b>${esc(dxfName)}</b><br>Size: <b>${r1(fdims.w)} Ã— ${r1(fdims.h)} mm</b> (width and height filled in for you)<br>${nc} closed paths${no?`, <span style="color:#c8102e"><b>${no} OPEN</b> (red â€“ gaps in drawing)</span>`:''} Â· Cut length: <b>${(cutLen/1000).toFixed(2)} m</b> Â· Pierces: <b>${nc+no}</b>`;
 }
 $('dxfIn').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
@@ -915,10 +968,10 @@ $('dxfIn').onchange=async e=>{
  if(txt.startsWith('AutoCAD Binary DXF')){alert('This is a binary DXF. Please save it as an ASCII DXF (e.g. "AutoCAD 2000 DXF" or "R12 DXF").');return}
  let Dx;try{Dx=parseDXF(txt)}catch(err){alert('Could not read the DXF.');return}
  if(!Dx.ents.length){alert('No drawing entities found in that file.');return}
- srcMode='dxf';dxfRaw=Dx;dxfPaths=null;dxfName=f.name;
+ cancelTrace();srcMode='dxf';dxfRaw=Dx;dxfPaths=null;dxfName=f.name;
  corners=null;gray=base=metal=null;photoURL='';$('photo').value='';$('pickWrap').hidden=true;$('anal').hidden=true;
  $('dxfCtl').hidden=false;$('dxfU').value='auto';$('dxfMode').value='auto';
- $('dxfInfo').textContent='Reading…';$('dxfWrap').hidden=false;
+ $('dxfInfo').textContent='Readingâ€¦';$('dxfWrap').hidden=false;
  setTimeout(()=>{try{dxfProcess(true)}catch(err){alert('Problem reading this DXF: '+err.message)}},30);
 };
 $('dxfUse').onclick=()=>{$('basis').value='net';$('open').value=r1(openPct);calc();$('result').scrollIntoView({behavior:'smooth'})};
@@ -1006,12 +1059,12 @@ async function drawDoc(q,kind,vis,H,bh){
   let rows;
   if(job){
    const fi=d.fit;
-   rows=[['Material',d.matN],['Thickness',d.t+' mm'],['Panel size',d.w+' × '+d.h+' mm'],['Quantity',String(d.q)],['Finish',d.finN],['Sheet size',d.sheetN],
-    ['Panels per sheet',fi&&fi.n>0?fi.n+(fi.rot?' (turned 90°)':''):'does not fit'],['Sheets to cut',fi&&fi.n>0?String(d.sheetsNeeded):'-'],['Weight per panel',(d.pkg||0).toFixed(1)+' kg']];
+   rows=[['Material',d.matN],['Thickness',d.t+' mm'],['Panel size',d.w+' Ã— '+d.h+' mm'],['Quantity',String(d.q)],['Finish',d.finN],['Sheet size',d.sheetN],
+    ['Panels per sheet',fi&&fi.n>0?fi.n+(fi.rot?' (turned 90Â°)':''):'does not fit'],['Sheets to cut',fi&&fi.n>0?String(d.sheetsNeeded):'-'],['Weight per panel',(d.pkg||0).toFixed(1)+' kg']];
    if(it.loops&&it.loops.length)rows.push(['Cut length / pierces per panel',((it.cutLen||0)/1000).toFixed(2)+' m / '+it.loops.length]);
   }else{
    const pw=d.pkg!=null?d.pkg*d.q:d.tot;
-   rows=[['Material',d.matN],['Thickness',d.t+' mm'],['Panel size',d.w+' × '+d.h+' mm'],['Quantity',String(d.q)],['Finish',d.finN],['Approx. panel weight',pw.toFixed(1)+' kg']];
+   rows=[['Material',d.matN],['Thickness',d.t+' mm'],['Panel size',d.w+' Ã— '+d.h+' mm'],['Quantity',String(d.q)],['Finish',d.finN],['Approx. panel weight',pw.toFixed(1)+' kg']];
    if(n===1&&q.lead&&q.lead.trim())rows.push(['Estimated lead time',q.lead.trim()]);
   }
   rowT(rows,50);
@@ -1029,9 +1082,9 @@ async function drawDoc(q,kind,vis,H,bh){
  const exs=(qc.ex||[]).filter(e=>e.d||e.a),tot=[];
  if(n===1){const d=its[0].calc;
   if(d.q>1)tot.push(['Price per panel (excl. VAT)',R(d.price/d.q)]);
-  if(exs.length){tot.push([d.q>1?'Panels × '+d.q+' (excl. VAT)':'Panel (excl. VAT)',R(d.price)]);exs.forEach(e=>tot.push([e.d||'Additional charge',R(e.a)]))}
+  if(exs.length){tot.push([d.q>1?'Panels Ã— '+d.q+' (excl. VAT)':'Panel (excl. VAT)',R(d.price)]);exs.forEach(e=>tot.push([e.d||'Additional charge',R(e.a)]))}
  }else{
-  its.forEach((it,i)=>{const d=it.calc;tot.push([(i+1)+'. '+((it.name&&it.name.trim())||('Item '+(i+1)))+(d.q>1?'  (×'+d.q+' @ '+R(d.price/d.q)+')':''),R(d.price)])});
+  its.forEach((it,i)=>{const d=it.calc;tot.push([(i+1)+'. '+((it.name&&it.name.trim())||('Item '+(i+1)))+(d.q>1?'  (Ã—'+d.q+' @ '+R(d.price/d.q)+')':''),R(d.price)])});
   exs.forEach(e=>tot.push([e.d||'Additional charge',R(e.a)]));
  }
  tot.push(['Subtotal (excl. VAT)',R(qc.sub)],['VAT'+(qc.vatOn?' '+(qc.vatPct!=null?qc.vatPct:S.vat)+'%':''),R(qc.vat)]);
@@ -1071,7 +1124,7 @@ async function docPages(q,kind){
   if(start>=end-1||pages.length>20)break;
  }
  if(pages.length>1)pages.forEach((pc,i)=>{const px=pc.getContext('2d');px.fillStyle='#777';px.font='22px Helvetica,Arial,sans-serif';px.textBaseline='top';
-  if(i>0){px.textAlign='left';px.fillText((kind==='job'?'JOB CARD ':'QUOTATION ')+q.number+' – '+(q.client.name||''),M,34)}
+  if(i>0){px.textAlign='left';px.fillText((kind==='job'?'JOB CARD ':'QUOTATION ')+q.number+' â€“ '+(q.client.name||''),M,34)}
   px.textAlign='center';px.fillText('Page '+(i+1)+' of '+pages.length,W/2,A-50)});
  return pages;
 }
@@ -1096,53 +1149,76 @@ async function makePDF(canvases){
  add(xr+`trailer\n<</Size ${tot}/Root 1 0 R>>\nstartxref\n${xo}\n%%EOF`);
  return new Blob(parts,{type:'application/pdf'});
 }
+/* block missing entries; otherwise show the warnings and let the user decide */
+function okToPrint(warns,title,ask){
+ if(anyMissing()){alert('Cannot create this yet:\n\nâ€¢ '+warns.filter(w=>w.includes('no longer in Settings')).join('\nâ€¢ '));return false}
+ if(warns.length&&!confirm(title+':\n\nâ€¢ '+warns.join('\nâ€¢ ')+'\n\n'+ask))return false;
+ acceptRenames(items);return true;
+}
 $('btnPDF').onclick=async()=>{
- const d0=calc();
- if(d0.warns.length&&!confirm('Check before sending:\n\n• '+d0.warns.join('\n• ')+'\n\nCreate the PDF anyway?'))return;
+ flushTrace();const d0=calc();
+ if(!okToPrint(d0.warns,'Check before sending','Create the PDF anyway?'))return;
  const q=await saveQuote();const pdf=await makePDF(await docPages(q,'quote'));
  const ok=await saveFile(safeName(q.number+' '+q.client.name)+'.pdf',pdf);
  if(ok&&(q.status||'Draft')==='Draft'&&confirm('Mark this quote as Sent so it shows in your follow-up list?')){$('status').value='Sent';await saveQuote()}
 };
 $('btnJob').onclick=async()=>{
+ flushTrace();const d0=calc();
+ /* only warnings that affect what gets made */
+ const w=d0.warns.filter(s=>/no longer in Settings|was renamed|missing|bigger than|does not fit|OPEN|open path/i.test(s));
+ if(!okToPrint(w,'Check before cutting','Create the job card anyway?'))return;
  const q=await saveQuote();const pdf=await makePDF(await docPages(q,'job'));
  await saveFile(safeName(q.number+' job card '+q.client.name)+'.pdf',pdf)};
 
 /* ================= clients / save / history ================= */
 let curId=null,curNo=null;
 function dl(){$('cl').innerHTML=clients.map(c=>`<option value="${esc(c.name)}">`).join('')}
-function selByName(sel,arr,n){const i=arr.findIndex(a=>a.n===n);sel.value=i<0?0:i}
+/* apply a client's saved choice only if it still exists */
+function selSaved(k,id,name){const list=S[KINDS[k].list],o=(id&&list.find(x=>x.id===id))||list.find(x=>x.n===name);if(o)$(k).value=o.id}
 $('client').addEventListener('change',()=>{
  const c=clients.find(c=>c.key===$('client').value.trim().toLowerCase());if(!c)return;
  if(!$('phone').value)$('phone').value=c.phone||'';if(!$('email').value)$('email').value=c.email||'';
  if(!$('addr').value)$('addr').value=c.addr||'';if(!$('cvat').value)$('cvat').value=c.cvat||'';
  if(c.margin!=null)$('mg').value=c.margin;
  if(c.basis)$('basis').value=c.basis;
- if(c.sheet)selByName($('sheet'),S.sheets,c.sheet);
- if(c.fin)selByName($('fin'),S.finishes,c.fin);
+ if(c.sheet||c.sheetId)selSaved('sheet',c.sheetId,c.sheet);
+ if(c.fin||c.finId)selSaved('fin',c.finId,c.fin);
  if(c.vat!=null)$('vat').value=c.vat;
  if(c.rnd!=null)$('rnd').value=c.rnd;
  if(c.dep!=null)$('dep').value=c.dep;
  $('cnote').hidden=false;$('cnote').textContent='Saved settings for this client applied (margin, material basis, sheet, finish, VAT, rounding, deposit). Change anything for this quote if needed.';
  calc()});
+const numStr=n=>S.prefix+String(n).padStart(4,'0');
+/* the next number never goes backwards and never reuses a saved quote's number */
+async function safeNext(...vals){
+ let n=Math.max(1,...vals.map(v=>Math.floor(N(v))));
+ try{(await dbAll('quotes')).forEach(q=>{const num=String(q.number||'');if(num.startsWith(S.prefix)){const rest=num.slice(S.prefix.length);if(/^\d+$/.test(rest))n=Math.max(n,+rest+1)}})}catch(e){}
+ return n;
+}
 async function saveQuote(asNew){
  while(loading)await sleep(50);
+ flushTrace();
  const d=calc();snapPrev();
  if(asNew){curId=null;curNo=null}
  if(!curId)curId='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
- if(!curNo){curNo=S.prefix+String(S.next).padStart(4,'0');S.next++;save()}
+ if(!curNo){
+  const used=new Set((await dbAll('quotes')).map(x=>x.number));
+  while(used.has(numStr(S.next)))S.next++;
+  curNo=numStr(S.next);S.next++;save()}
  const name=$('client').value.trim();
  const old=await dbGet('quotes',curId),status=$('status').value||'Draft';
  let sentAt=(old&&old.sentAt)||null;
  if(status==='Sent'){if(!(old&&old.status==='Sent'))sentAt=Date.now();else if(!sentAt)sentAt=old.date}
  const its=items.map((it,i)=>Object.assign({},it,{calc:d.items[i],priceVal:d.items[i].price,pm:d.items[i].manual}));
- const q={id:curId,number:curNo,date:Date.now(),v:6,
+ const q={id:curId,number:curNo,date:(old&&old.date)||Date.now(),updated:Date.now(),v:7,
   client:{name,phone:$('phone').value,email:$('email').value,addr:$('addr').value,cvat:$('cvat').value},
   mg:d.mg,vat:$('vat').value,dep:$('dep').value,items:its,
   extras:extras.map(e=>({d:e.d,a:e.a,neg:!!e.neg})),
   desc:$('desc').value,lead:$('lead').value,status,sentAt,
   calc:{itemsSum:d.itemsSum,ex:d.ex,exSum:d.exSum,sub:d.sub,vat:d.vat,vatOn:d.vatOn,vatPct:S.vat,total:d.total,dep:d.dep,depAmt:d.depAmt,cost:d.cost,profit:d.profit,mg:d.mg}};
  await dbPut('quotes',q);
- if(name){const c={key:name.toLowerCase(),name,phone:q.client.phone,email:q.client.email,addr:q.client.addr,cvat:q.client.cvat,margin:d.mg,basis:items[cur].basis,sheet:d.items[cur].sheetN,fin:d.items[cur].finN,vat:$('vat').value,rnd:items[cur].rnd,dep:$('dep').value};await dbPut('clients',c);
+ markClean();
+ if(name){const c={key:name.toLowerCase(),name,phone:q.client.phone,email:q.client.email,addr:q.client.addr,cvat:q.client.cvat,margin:d.mg,basis:items[cur].basis,sheet:d.items[cur].sheetN,sheetId:d.items[cur].shI.id,fin:d.items[cur].finN,finId:d.items[cur].fi.id,vat:$('vat').value,rnd:items[cur].rnd,dep:$('dep').value};await dbPut('clients',c);
   clients=await dbAll('clients');dl()}
  $('qno').textContent='Quote '+curNo+' (saved)';
  bk();
@@ -1156,18 +1232,18 @@ function waNum(p){let d=String(p||'').replace(/[^\d]/g,'');if(!d)return '';
 function qLine(q){
  if(q.items&&q.items.length){
   const its=q.items;
-  if(its.length>1)return its.length+' items: '+its.slice(0,3).map((it,i)=>lbl(it,i)).join(', ')+(its.length>3?'…':'');
+  if(its.length>1)return its.length+' items: '+its.slice(0,3).map((it,i)=>lbl(it,i)).join(', ')+(its.length>3?'â€¦':'');
   const it=its[0],d=it.calc||{};
-  return (d.matN||it.mat)+' '+(d.t!=null?d.t:it.t)+' mm · '+(d.w!=null?d.w:it.w)+'×'+(d.h!=null?d.h:it.h)+' ×'+(d.q!=null?d.q:it.q);
+  return (d.matN||it.mat)+' '+(d.t!=null?d.t:it.t)+' mm Â· '+(d.w!=null?d.w:it.w)+'Ã—'+(d.h!=null?d.h:it.h)+' Ã—'+(d.q!=null?d.q:it.q);
  }
- const i=q.inputs||{};return (q.matN||'')+' '+i.t+' mm · '+i.w+'×'+i.h+' ×'+i.q;
+ const i=q.inputs||{};return (q.matN||'')+' '+i.t+' mm Â· '+i.w+'Ã—'+i.h+' Ã—'+i.q;
 }
 async function renderHist(){
  const all=(await dbAll('quotes')).sort((a,b)=>b.date-a.date),f=$('hq').value.toLowerCase(),sf=$('hs').value||'all';
  const st=q=>q.status||'Draft',isOpen=q=>st(q)==='Draft'||st(q)==='Sent';
  const op=all.filter(isOpen),ac=all.filter(q=>st(q)==='Accepted');
  const sm=a=>a.reduce((s,q)=>s+(q.calc&&q.calc.total||0),0);
- $('hsum').innerHTML=`Open (Draft + Sent): <b>${op.length}</b> · ${R(sm(op))} &nbsp;|&nbsp; Accepted: <b>${ac.length}</b> · ${R(sm(ac))}`;
+ $('hsum').innerHTML=`Open (Draft + Sent): <b>${op.length}</b> Â· ${R(sm(op))} &nbsp;|&nbsp; Accepted: <b>${ac.length}</b> Â· ${R(sm(ac))}`;
 
  /* follow-up list */
  const now=Date.now(),lim=fuLim();
@@ -1177,30 +1253,30 @@ async function renderHist(){
  $('fuBox').innerHTML=fu.length?`<b>Follow up (${fu.length})</b><div class="muted">Sent ${S.fuDays}+ days ago with no answer yet.</div>`+fu.map(q=>{
   const days=Math.floor((now-(q.sentAt||q.date))/864e5),wa=waNum(q.client.phone);
   const msg=`Hi ${q.client.name||''}, just following up on quote ${q.number} for ${R(q.calc.total)}. Please let me know if you have any questions or would like to go ahead.`;
-  return `<div class="fur"><div style="display:flex;justify-content:space-between"><b>${esc(q.number)} · ${esc(q.client.name||'(no name)')}</b><b>${R(q.calc.total)}</b></div>
+  return `<div class="fur"><div style="display:flex;justify-content:space-between"><b>${esc(q.number)} Â· ${esc(q.client.name||'(no name)')}</b><b>${R(q.calc.total)}</b></div>
   <div class="muted">Sent ${days} day${days===1?'':'s'} ago</div>
-  <div class="btnrow">${q.client.phone?`<a class="lnk" href="tel:${esc(q.client.phone.replace(/[^\d+]/g,''))}">Call</a>`:''}${wa?`<a class="lnk" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="sm" onclick="fuDone('${q.id}')">Followed up ✓</button><button class="sm" onclick="setStatus('${q.id}','Accepted')">Accepted</button><button class="sm" onclick="setStatus('${q.id}','Rejected')">Lost</button><button class="sm" onclick="openQ('${q.id}')">Open</button></div></div>`}).join(''):'';
+  <div class="btnrow">${q.client.phone?`<a class="lnk" href="tel:${esc(q.client.phone.replace(/[^\d+]/g,''))}">Call</a>`:''}${wa?`<a class="lnk" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="sm" onclick="fuDone('${q.id}')">Followed up âœ“</button><button class="sm" onclick="setStatus('${q.id}','Accepted')">Accepted</button><button class="sm" onclick="setStatus('${q.id}','Rejected')">Lost</button><button class="sm" onclick="openQ('${q.id}')">Open</button></div></div>`}).join(''):'';
 
  const list=all.filter(q=>(!f||(q.client.name+' '+q.number+' '+(q.client.phone||'')).toLowerCase().includes(f))&&(sf==='all'||(sf==='open'?isOpen(q):st(q)===sf)));
  $('hlist').innerHTML=list.map(q=>{
   const ph=q.client.phone?`<a href="tel:${esc(q.client.phone.replace(/[^\d+]/g,''))}">${esc(q.client.phone)}</a>`:'',em=q.client.email?`<a href="mailto:${esc(q.client.email)}">${esc(q.client.email)}</a>`:'';
   return `<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(q.number)}</b><b>${R(q.calc.total)}</b></div>
   <div>${esc(q.client.name||'(no name)')}</div>
-  ${(ph||em)?`<div class="muted">${ph}${ph&&em?' · ':''}${em}</div>`:''}
-  <div class="muted">${new Date(q.date).toLocaleDateString('en-ZA')} · ${esc(qLine(q))}</div>
+  ${(ph||em)?`<div class="muted">${ph}${ph&&em?' Â· ':''}${em}</div>`:''}
+  <div class="muted">${new Date(q.date).toLocaleDateString('en-ZA')} Â· ${esc(qLine(q))}</div>
   <select class="st" style="color:${SCOL[st(q)]}" onchange="setStatus('${q.id}',this.value)">${STAT.map(s=>`<option ${s===st(q)?'selected':''}>${s}</option>`).join('')}</select><br>
   <button class="sec" onclick="openQ('${q.id}')">Open</button> <button class="sec" onclick="delQ('${q.id}')">Delete</button></div>`}).join('')
   ||'<p class="muted">No quotes found.</p>';
 }
 $('hq').addEventListener('input',renderHist);
 $('hs').addEventListener('change',renderHist);
-async function setStatus(id,s){const q=await dbGet('quotes',id);if(!q)return;if(s==='Sent'&&q.status!=='Sent')q.sentAt=Date.now();q.status=s;await dbPut('quotes',q);if(curId===id)$('status').value=s;renderHist()}
+async function setStatus(id,s){const q=await dbGet('quotes',id);if(!q)return;if(s==='Sent'&&q.status!=='Sent')q.sentAt=Date.now();q.status=s;await dbPut('quotes',q);if(curId===id){const was=isDirty();$('status').value=s;if(!was)markClean();else queueDraft()}renderHist()}
 async function fuDone(id){const q=await dbGet('quotes',id);if(!q)return;q.sentAt=Date.now();await dbPut('quotes',q);renderHist()}
 async function delQ(id){if(confirm('Delete this quote?')){await dbDel('quotes',id);renderHist();bk()}}
-async function openQ(id){await loadQuote(await dbGet('quotes',id));tab('quote')}
+async function openQ(id){if(loading)return;if(!mayDiscard()){tab('quote');return}await loadQuote(await dbGet('quotes',id));tab('quote')}
 
 /* ================= item switching ================= */
-function leaveItem(){syncOut();snapPrev()}
+function leaveItem(){flushTrace();syncOut();snapPrev()}
 async function loadItem(){
  loading=true;const my=++loadSeq;
  const s=Object.assign({},items[cur]);
@@ -1211,7 +1287,7 @@ async function loadItem(){
  $('traceOut').textContent='';$('openOut').innerHTML='';
  $('iname').value=s.name||'';
  $('w').value=s.w;$('h').value=s.h;$('t').value=s.t;$('q').value=s.q;
- selByName($('mat'),S.materials,s.mat);selByName($('fin'),S.finishes,s.fin);selByName($('cpx'),S.complexity,s.cpx);selByName($('sheet'),S.sheets,s.sheet);
+ Object.keys(KINDS).forEach(fillSel);
  $('basis').value=s.basis;$('open').value=s.open;$('gap').value=s.gap;$('edge').value=s.edge;$('rnd').value=s.rnd;
  priceManual=!!s.pm;$('price').value=s.pm?s.pv:'';
  $('thr').value=128;$('shade').checked=!!s.shade;$('metalDark').value=s.md||'1';$('minA').value=s.minA||'4';
@@ -1227,9 +1303,9 @@ async function loadItem(){
   if(s.src==='dxf'&&s.loops){
    srcMode='dxf';loops=s.loops;cutLen=s.cutLen||0;fdims=s.fdims||fdims;openPct=s.openPct||0;dxfName=s.dxfName||'';
    $('dxfCtl').hidden=true;$('dxfWrap').hidden=false;
-   $('dxfInfo').innerHTML=dxfSummary(loops.filter(l=>!l.open).length,loops.filter(l=>l.open).length)+`<br>Open area: <b>${openPct.toFixed(1)}%</b><br>Saved item – import the DXF again to change layers or units.`;
+   $('dxfInfo').innerHTML=dxfSummary(loops.filter(l=>!l.open).length,loops.filter(l=>l.open).length)+`<br>Open area: <b>${openPct.toFixed(1)}%</b><br>Saved item â€“ import the DXF again to change layers or units.`;
    drawDxfPrev();
-  }else if(s.loops){loops=s.loops;cutLen=s.cutLen||0;fdims=s.fdims||fdims;$('traceOut').textContent=`${loops.length} cut paths · ≈${(cutLen/1000).toFixed(2)} m of cut per panel`}
+  }else if(s.loops){loops=s.loops;cutLen=s.cutLen||0;fdims=s.fdims||fdims;$('traceOut').textContent=`${loops.length} cut paths Â· â‰ˆ${(cutLen/1000).toFixed(2)} m of cut per panel`}
  }catch(e){}
  loading=false;
  calc();
@@ -1237,7 +1313,7 @@ async function loadItem(){
 function scrollEd(){const e=$('edTop');if(e)e.scrollIntoView({behavior:'smooth'})}
 async function selItem(i){if(loading||i===cur||i<0||i>=items.length)return;leaveItem();cur=i;await loadItem();scrollEd()}
 async function addItem(){if(loading)return;leaveItem();const p=items[cur];
- items.push(newItem({w:'',h:'',mat:p.mat,t:p.t,fin:p.fin,cpx:p.cpx,basis:p.basis,sheet:p.sheet,gap:p.gap,edge:p.edge,rnd:p.rnd}));
+ items.push(newItem(Object.assign({w:'',h:''},carry(p,['mat','t','fin','cpx','basis','sheet','gap','edge','rnd']))));
  cur=items.length-1;await loadItem();scrollEd()}
 async function dupItem(){if(loading)return;leaveItem();const p=items[cur];
  const c=Object.assign({},p,{name:p.name&&p.name.trim()?p.name.trim()+' (copy)':'',corners:p.corners?p.corners.map(a=>a.slice()):null,calc:null});
@@ -1254,10 +1330,11 @@ function resetQuote(){
  ['client','phone','email','addr','cvat'].forEach(i=>$(i).value='');
  $('cnote').hidden=true;
  extras=[];renderExtras();
+ $('mg').value=S.mg;$('vat').value=S.vatDef;
  $('desc').value='';$('lead').value=S.lead;$('dep').value=S.dep;$('status').value='Draft';
  $('qno').textContent='New quote';
- items=[newItem({w:'',h:'',mat:p.mat,t:p.t,fin:p.fin,cpx:p.cpx,sheet:p.sheet})];cur=0;
- return loadItem();
+ items=[newItem(Object.assign({w:'',h:''},carry(p,['mat','t','fin','cpx','sheet'])))];cur=0;
+ return loadItem().then(markClean);
 }
 /* older (v4/v5) quotes become a quote with one item */
 function upgradeQuote(q){
@@ -1286,9 +1363,50 @@ async function loadQuote(q0){
  /* keep the price that was quoted, even if rates changed since */
  items.forEach(it=>{if(it.priceVal!=null){const r=priceItem(it,mg);if(it.pm||Math.abs(r.calcPrice-it.priceVal)>0.005){it.pm=true;it.pv=Number(it.priceVal).toFixed(2)}}});
  await loadItem();
+ markClean();
  $('qno').textContent='Quote '+q.number;
 }
-$('newBtn').onclick=async()=>{if(loading)return;await resetQuote();tab('quote')};
+$('newBtn').onclick=async()=>{if(loading)return;if(!mayDiscard()){tab('quote');return}await resetQuote();tab('quote')};
+
+/* ================= unsaved work: warn before discarding, and autosave ================= */
+const HEAD=['client','phone','email','addr','cvat','mg','vat','dep','desc','lead','status'];
+let cleanSig=null,draftReady=false,draftT=null,ddb=null;
+function sig(){
+ return JSON.stringify([HEAD.map(i=>String($(i).value)),extras.map(e=>[e.d,String(e.a),!!e.neg]),
+  items.map(it=>[it.name,it.w,it.h,it.t,it.q,it.mat,it.fin,it.cpx,it.sheet,it.basis,it.open,it.gap,it.edge,it.rnd,!!it.pm,it.pm?it.pv:'',it.src,(it.photo||'').length,
+   it.corners?it.corners.map(c=>c.map(v=>v.toFixed(3))):null,it.thr,it.md,it.shade,it.minA,it.incPrev,it.incPrev2,it.dxfName,it.loops?it.loops.length:0,Math.round(it.cutLen||0)])]);
+}
+function markClean(){syncOut();cleanSig=sig();queueDraft()}
+const isDirty=()=>{if(cleanSig===null)return false;flushTrace();syncOut();return sig()!==cleanSig};
+/* the autosave has its own small database, so the quotes database is unchanged */
+function openDraftDB(){return new Promise((res,rej)=>{const r=indexedDB.open('lq-draft',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>{ddb=r.result;res()};r.onerror=()=>rej(r.error)})}
+const dtx=(mode,fn)=>new Promise((res,rej)=>{const t=ddb.transaction('d',mode),rq=fn(t.objectStore('d'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=t.onabort=()=>rej(t.error)});
+async function writeDraft(){
+ clearTimeout(draftT);draftT=null;
+ if(!draftReady||loading||!ddb||cleanSig===null)return;
+ syncOut();
+ try{
+  if(sig()===cleanSig)await dtx('readwrite',s=>s.delete('current'));
+  else{const v={curId,curNo,cur,items,extras,head:HEAD.map(i=>$(i).value),at:Date.now()};await dtx('readwrite',s=>s.put(v,'current'))}
+ }catch(e){}
+}
+function queueDraft(){if(!draftReady)return;clearTimeout(draftT);draftT=setTimeout(writeDraft,600)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flushTrace();writeDraft()}});
+addEventListener('pagehide',()=>{flushTrace();writeDraft()});
+async function restoreDraft(){
+ try{
+  const v=await dtx('readonly',s=>s.get('current'));
+  if(!v||!v.items||!v.items.length)return false;
+  curId=v.curId;curNo=v.curNo;HEAD.forEach((id,i)=>$(id).value=v.head[i]);
+  extras=v.extras||[];renderExtras();
+  items=v.items.map(it=>newItem(it));cur=Math.min(v.cur||0,items.length-1);
+  await loadItem();
+  cleanSig='';
+  $('qno').textContent=(curNo?'Quote '+curNo+' â€“ ':'')+'Unsaved work restored';
+  return true;
+ }catch(e){return false}
+}
+const mayDiscard=()=>!isDirty()||confirm('This quote has unsaved changes.\n\nDiscard them? Tap Cancel to go back and save.');
 
 /* ================= start ================= */
 (function(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
@@ -1296,6 +1414,10 @@ $('newBtn').onclick=async()=>{if(loading)return;await resetQuote();tab('quote')}
  $('icon').href=c.toDataURL()})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{try{await openDB();clients=await dbAll('clients');dl()}catch(e){alert('Saving quotes is not available in this browser mode.')}
- fillAll();$('dep').value=S.dep;$('lead').value=S.lead;renderExtras();
- items=[newItem()];cur=0;await loadItem();bk()})();
+ try{await openDraftDB()}catch(e){}
+ items=[newItem()];cur=0;fillAll();
+ $('mg').value=S.mg;$('vat').value=S.vatDef;$('dep').value=S.dep;$('lead').value=S.lead;renderExtras();
+ await loadItem();markClean();
+ if(ddb)await restoreDraft();
+ draftReady=true;bk()})();
 </script></body></html>
