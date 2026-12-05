@@ -170,6 +170,14 @@ nav button.on{color:#c8102e}
   <label>Design complexity</label><select id="cpx"></select>
  </div>
 
+ <div class="card">
+  <b>Bending &amp; labour (this item)</b>
+  <div class="muted">Set the prices in Settings. They count as your cost, so margin is added on top. Labour hours are the total for this item (all panels).</div>
+  <label>Bends per panel</label><input id="bends" type="text" inputmode="numeric" value="0">
+  <div id="labList"></div>
+  <div class="btnrow"><button class="sm" onclick="labAdd()">+ Add labour</button></div>
+ </div>
+
  <div class="card" id="result"></div>
 
  <div class="card" id="pricecard">
@@ -230,17 +238,23 @@ nav button.on{color:#c8102e}
    <div><label>Sheet edge margin (mm)</label><input data-k="edge" type="text" inputmode="decimal"></div>
   </div>
  </div>
- <div class="card"><b>Finishes</b><div class="muted">name &#183; cost factor (1.25 = +25%)</div><div id="sFin"></div><button class="sec" onclick="addRow('finishes')">+ Add</button></div>
+ <div class="card"><b>Finishes</b><div class="muted">name &#183; cost factor (1.25 = +25%) &#183; R per m2 (both faces) &#183; minimum R. Use the factor OR the m2 price, not both.</div><div id="sFin"></div><button class="sec" onclick="addRow('finishes')">+ Add</button></div>
  <div class="card"><b>Complexity</b><div class="muted">name &#183; cost factor</div><div id="sCpx"></div><button class="sec" onclick="addRow('complexity')">+ Add</button></div>
+ <div class="card"><b>Cutting rates by material &amp; thickness</b><div class="muted">material &#183; thickness mm &#183; R per metre &#183; R per pierce. A quote uses the row with the same thickness, or the next thicker one. Materials with no row use the default rates under Pricing rules.</div><div id="sCut"></div><button class="sec" onclick="addCut()">+ Add</button></div>
+ <div class="card"><b>Bending &amp; labour</b>
+  <label>Bending setup (R per item that has bends)</label><input data-k="bendSetup" type="text" inputmode="decimal">
+  <label>Price per bend (R)</label><input data-k="bendEach" type="text" inputmode="decimal">
+  <div class="muted" style="margin-top:10px">Labour types: name &#183; R per hour</div><div id="sLab"></div><button class="sec" onclick="addRow('labour')">+ Add</button>
+  <div class="muted">These are your costs, so your margin is added on top. Everything starts at R0 (off).</div></div>
  <div class="card"><b>Extra-line presets</b><div class="muted">name &#183; Charge or Discount &#183; default amount (R). They show as quick-add buttons on the quote.</div><div id="sPre"></div><button class="sec" onclick="addPre()">+ Add</button></div>
  <div class="card"><b>Pricing rules</b>
   <label>Default margin % for new quotes</label><input data-k="mg" type="text" inputmode="decimal">
   <label>Add VAT on new quotes?</label><select data-k="vatDef"><option value="1">Yes</option><option value="0">No</option></select>
   <label>VAT %</label><input data-k="vat" type="text" inputmode="decimal">
   <label>Minimum charge per item (R, before VAT)</label><input data-k="min" type="text" inputmode="decimal">
-  <label>Cut rate (R per metre of cut, 0 = off)</label><input data-k="cutRate" type="text" inputmode="decimal">
-  <label>Pierce cost (R per pierce, 0 = off)</label><input data-k="pierce" type="text" inputmode="decimal">
-  <div class="muted">Cut rate / pierce cost use the traced outline or DXF. Don't double-charge with the complexity factor.</div>
+  <label>Default cut rate (R per metre, 0 = off)</label><input data-k="cutRate" type="text" inputmode="decimal">
+  <label>Default pierce cost (R per pierce, 0 = off)</label><input data-k="pierce" type="text" inputmode="decimal">
+  <div class="muted">The defaults are used when the table above has no row for the material. Cutting uses the traced outline or DXF. Don't double-charge with the complexity factor.</div>
   <label>Default: round calculated price up to</label>
   <select data-k="round"><option value="0">No rounding</option><option value="10">R10</option><option value="50">R50</option><option value="100">R100</option></select>
   <label>Default deposit % on PDF (0 = none)</label><input data-k="dep" type="text" inputmode="decimal">
@@ -268,7 +282,7 @@ nav button.on{color:#c8102e}
   <button class="sec" id="bExpAll" style="width:100%">Backup everything (settings, clients, quotes)</button>
   <button class="sec" id="bImpAll" style="width:100%">Restore backup</button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <div class="muted">App version 7 (safer saved quotes, cutting warning, autosave)</div>
+  <div class="muted">App version 8 (cutting by material, finishing per m2, bending and labour)</div>
  </div>
 </section>
 </main>
@@ -286,7 +300,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const R=n=>"R "+n.toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
 // number parser: accepts 1.6 and 1,6
 const N=v=>{const x=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
-const NUMK=['mg','vat','min','cutRate','pierce','validity','next','gap','edge','round','dep','fuDays'];
+const NUMK=['mg','bendSetup','bendEach','vat','min','cutRate','pierce','validity','next','gap','edge','round','dep','fuDays'];
 const r1=v=>String(Math.round(v*10)/10);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
@@ -295,10 +309,10 @@ const DEF={
  materials:[{n:"Mild steel",d:7850,r:30},{n:"Stainless steel",d:7900,r:90},{n:"Aluminium",d:2700,r:80}],
  sheets:[{n:"2450 \u00d7 1225",w:2450,h:1225},{n:"3000 \u00d7 1500",w:3000,h:1500},{n:"1550 \u00d7 1225",w:1550,h:1225},{n:"2500 \u00d7 1250",w:2500,h:1250}],
  gap:5,edge:10,
- finishes:[{n:"None (raw)",f:1},{n:"Powder coat",f:1.25},{n:"Painted",f:1.2},{n:"Galvanised",f:1.3},{n:"Brushed / polished",f:1.4}],
+ finishes:[{n:"None (raw)",f:1,a:0,m:0},{n:"Powder coat",f:1.25,a:0,m:0},{n:"Painted",f:1.2,a:0,m:0},{n:"Galvanised",f:1.3,a:0,m:0},{n:"Brushed / polished",f:1.4,a:0,m:0}],
  complexity:[{n:"Simple",f:1},{n:"Medium",f:1.15},{n:"Complex",f:1.3}],
  presets:[{n:"Delivery",a:0,neg:false},{n:"Installation",a:0,neg:false},{n:"Design fee",a:0,neg:false},{n:"Discount",a:0,neg:true}],
- mg:20,vatDef:'1',vat:15,min:0,cutRate:0,pierce:0,validity:7,prefix:"Q-",next:1,round:0,dep:50,lead:"",fuDays:3,
+ mg:20,vatDef:'1',bendSetup:0,bendEach:0,cutTable:[],labour:[{n:"Welding",r:0},{n:"Grinding / finishing",r:0},{n:"Assembly",r:0},{n:"Design / drawing",r:0},{n:"Press brake",r:0}],vat:15,min:0,cutRate:0,pierce:0,validity:7,prefix:"Q-",next:1,round:0,dep:50,lead:"",fuDays:3,
  biz:"My Laser Workshop",addr:"",vatNo:"",bank:"",terms:"Quote valid for the period shown. 50% deposit required. Final price subject to approved design.",logo:""
 };
 let S;
@@ -311,7 +325,7 @@ const MISSING='__missing';
 const newId=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function ensureIds(){
  let changed=false;
- Object.values(KINDS).forEach(K=>{const seen=new Set();S[K.list].forEach(x=>{if(!x.id||seen.has(x.id)){x.id=newId();changed=true}seen.add(x.id)})});
+ [...Object.values(KINDS).map(K=>K.list),'labour','cutTable'].forEach(L=>{const seen=new Set();(S[L]||(S[L]=[])).forEach(x=>{if(!x.id||seen.has(x.id)){x.id=newId();changed=true}seen.add(x.id)})});
  if(changed)save();
 }
 ensureIds();
@@ -348,7 +362,7 @@ $('status').innerHTML=STAT.map(s=>`<option>${s}</option>`).join('');
 $('hs').innerHTML='<option value="all">All quotes</option><option value="open">Open (Draft + Sent)</option>'+STAT.map(s=>`<option>${s}</option>`).join('');
 
 /* ================= items ================= */
-function newItem(o){return Object.assign({name:'',w:'1200',h:'600',t:'3',q:'1',mat:S.materials[0].n,fin:S.finishes[0].n,cpx:S.complexity[0].n,basis:'gross',open:'30',sheet:S.sheets[0].n,ref:null,gap:String(S.gap),edge:String(S.edge),rnd:String(S.round),
+function newItem(o){return Object.assign({name:'',w:'1200',h:'600',t:'3',q:'1',mat:S.materials[0].n,fin:S.finishes[0].n,cpx:S.complexity[0].n,basis:'gross',open:'30',sheet:S.sheets[0].n,ref:null,bends:'0',lab:[],gap:String(S.gap),edge:String(S.edge),rnd:String(S.round),
  pm:false,pv:'',priceVal:null,src:'photo',photo:'',corners:null,thr:null,md:'1',shade:false,minA:'4',incPrev:true,incPrev2:true,
  loops:null,cutLen:0,fdims:{w:0,h:0},openPct:0,dxfName:'',prev:null,calc:null},o||{})}
 let items=[newItem()],cur=0,loading=false,loadSeq=0;
@@ -395,21 +409,36 @@ const setBadge=n=>{$('t-hist').textContent=n?'History ('+n+')':'History'};
 async function fuBadge(){try{const now=Date.now(),lim=fuLim();setBadge((await dbAll('quotes')).filter(q=>q.status==='Sent'&&now-(q.sentAt||q.date)>=lim).length)}catch(e){}}
 
 /* ================= settings UI ================= */
-function fillAll(){Object.keys(KINDS).forEach(fillSel);renderPresetBtns()}
+function fillAll(){Object.keys(KINDS).forEach(fillSel);renderPresetBtns();renderLab()}
 function rows(k,cols){return S[k].map((m,i)=>`<div class="srow">${cols.map(c=>`<input ${c==='n'?'style="flex:2"':'inputmode="decimal"'} value="${esc(m[c])}" onchange="eRow('${k}',${i},'${c}',this.value)">`).join('')}<button class="x" onclick="delRow('${k}',${i})">\u2715</button></div>`).join('')}
 function renderSettings(){
  $('sMat').innerHTML=rows('materials',['n','d','r']);
  $('sSheet').innerHTML=rows('sheets',['n','w','h']);
- $('sFin').innerHTML=rows('finishes',['n','f']);
+ $('sFin').innerHTML=rows('finishes',['n','f','a','m']);
  $('sCpx').innerHTML=rows('complexity',['n','f']);
+ $('sLab').innerHTML=rows('labour',['n','r']);renderCutTable();
  renderPresets();
  document.querySelectorAll('[data-k]').forEach(el=>el.value=S[el.dataset.k]);
  $('logoPrev').hidden=!S.logo;if(S.logo)$('logoPrev').src=S.logo;
  bk();
 }
-function eRow(k,i,f,v){S[k][i][f]=f==='n'?v:N(v);save();if(!curId)acceptRenames(items);fillAll();calc()}
-function delRow(k,i){if(S[k].length>1&&confirm('Delete "'+S[k][i].n+'"?\n\nQuotes that use it will ask you to choose a replacement.')){S[k].splice(i,1);save();renderSettings();fillAll();calc()}}
-function addRow(k){S[k].push(Object.assign({id:newId()},k==='materials'?{n:"New",d:7850,r:30}:k==='sheets'?{n:"New sheet",w:2500,h:1250}:{n:"New",f:1}));save();renderSettings();fillAll();calc()}
+function eRow(k,i,f,v){S[k][i][f]=f==='n'?v:N(v);save();if(!curId)acceptRenames(items);fillAll();if(k==='materials')renderCutTable();calc()}
+function delRow(k,i){if((S[k].length>1||k==='labour')&&confirm('Delete "'+S[k][i].n+'"?'+(k==='labour'?' Quotes keep its last rate.':' Quotes that use it will ask you to choose a replacement.'))){S[k].splice(i,1);save();renderSettings();fillAll();calc()}}
+function addRow(k){S[k].push(Object.assign({id:newId()},k==='materials'?{n:"New",d:7850,r:30}:k==='sheets'?{n:"New sheet",w:2500,h:1250}:k==='labour'?{n:"New labour",r:0}:k==='finishes'?{n:"New",f:1,a:0,m:0}:{n:"New",f:1}));save();renderSettings();fillAll();calc()}
+/* cutting-rate table */
+function matOpts(id){return(S.materials.some(m=>m.id===id)?'':`<option value="${esc(id)}" selected>(deleted material)</option>`)+S.materials.map(m=>`<option value="${m.id}" ${m.id===id?'selected':''}>${esc(m.n)}</option>`).join('')}
+function renderCutTable(){$('sCut').innerHTML=(S.cutTable||[]).map((r,i)=>`<div class="srow"><select style="flex:2" onchange="eCut(${i},'mat',this.value)">${matOpts(r.mat)}</select><input inputmode="decimal" placeholder="mm" value="${esc(r.t)}" onchange="eCut(${i},'t',this.value)"><input inputmode="decimal" placeholder="R/m" value="${esc(r.rate)}" onchange="eCut(${i},'rate',this.value)"><input inputmode="decimal" placeholder="R/pierce" value="${esc(r.pierce)}" onchange="eCut(${i},'pierce',this.value)"><button class="x" onclick="delCut(${i})">&#10005;</button></div>`).join('')}
+function eCut(i,f,v){S.cutTable[i][f]=f==='mat'?v:N(v);save();calc()}
+function addCut(){S.cutTable.push({id:newId(),mat:S.materials[0].id,t:3,rate:0,pierce:0});save();renderCutTable()}
+function delCut(i){S.cutTable.splice(i,1);save();renderCutTable();calc()}
+/* labour lines on the current item */
+function renderLab(){const it=items[cur];if(!it)return;
+ $('labList').innerHTML=(it.lab||[]).map((l,i)=>{const L=S.labour.find(x=>x.id===l.id);
+  const opts=(L?'':`<option value="${esc(l.id)}" selected>Missing: ${esc(l.n||'labour')}</option>`)+S.labour.map(x=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${esc(x.n)}</option>`).join('');
+  return `<div class="srow" style="margin-top:6px"><select style="flex:2" onchange="labSet(${i},'id',this.value)">${opts}</select><input inputmode="decimal" placeholder="hours" value="${esc(l.h)}" oninput="labSet(${i},'h',this.value)"><button class="x" onclick="labDel(${i})">&#10005;</button></div>`}).join('')}
+function labAdd(){const it=items[cur];if(!S.labour.length){alert('Add a labour type in Settings first.');return}const L=S.labour[0];(it.lab=it.lab||[]).push({id:L.id,n:L.n,r:L.r,h:''});renderLab();calc()}
+function labSet(i,k,v){const l=items[cur].lab[i];if(k==='id'){const L=S.labour.find(x=>x.id===v);l.id=v;if(L){l.n=L.n;l.r=L.r}}else l.h=v;calc()}
+function labDel(i){items[cur].lab.splice(i,1);renderLab();calc()}
 /* extra-line presets */
 function renderPresets(){
  $('sPre').innerHTML=S.presets.map((p,i)=>`<div class="srow"><input style="flex:2" value="${esc(p.n)}" onchange="ePre(${i},'n',this.value)"><select onchange="ePre(${i},'neg',this.value==='1')"><option value="0" ${p.neg?'':'selected'}>Charge</option><option value="1" ${p.neg?'selected':''}>Discount</option></select><input inputmode="decimal" placeholder="R" value="${esc(p.a||'')}" onchange="ePre(${i},'a',this.value)"><button class="x" onclick="delPre(${i})">\u2715</button></div>`).join('');
@@ -492,6 +521,15 @@ function exAdd(d,neg){extras.push({d:d||'',a:'',neg:!!neg});renderExtras();calc(
 /* ================= pricing ================= */
 let loops=null,cutLen=0,D={},openPct=0,srcMode='photo',priceManual=false;
 const ru=(v,s)=>s>0?Math.ceil(v/s-1e-9)*s:v;
+/* cutting rate for a material and thickness: same or next thicker row, else the default rates */
+function cutRateFor(m,t){
+ const rows=(S.cutTable||[]).filter(r=>r.mat===m.id&&N(r.t)>0).sort((a,b)=>N(a.t)-N(b.t));
+ if(!rows.length)return{rate:N(S.cutRate),pierce:N(S.pierce),note:'',low:false,rowT:0};
+ let r=rows.find(x=>N(x.t)>=t-1e-9),low=false;
+ if(!r){r=rows[rows.length-1];low=true}
+ const note=low?'no row for '+t+' mm, used '+N(r.t)+' mm':N(r.t)+' mm row';
+ return{rate:N(r.rate),pierce:N(r.pierce),note,low,rowT:N(r.t)};
+}
 
 /* copy the form + photo/DXF state into the current item */
 function syncOut(){
@@ -504,7 +542,7 @@ function syncOut(){
  it.src=srcMode;it.photo=photoURL;
  it.corners=(corners&&srcC.width)?corners.map(c=>[c[0]/srcC.width,c[1]/srcC.height]):null;
  it.thr=gray?+$('thr').value:null;it.md=$('metalDark').value;it.shade=$('shade').checked;it.minA=$('minA').value;
- it.incPrev=$('incPrev').checked;it.incPrev2=$('incPrev2').checked;
+ it.incPrev=$('incPrev').checked;it.incPrev2=$('incPrev2').checked;it.bends=$('bends').value;
  it.loops=loops;it.cutLen=cutLen;it.fdims=fdims;it.openPct=openPct;it.dxfName=dxfName;
 }
 /* pure price calculation for one item (no screen access) */
@@ -525,10 +563,13 @@ function priceItem(it,mg){
  }
  const sb=sheetBasis&&!fallback;
  const mc=tot*m.r,fc=mc*fi.f,cc=fc*cx.f;
- const lp=it.loops,np=lp?lp.length:0,cutC=((lp?(it.cutLen||0)/1000:0)*S.cutRate+np*S.pierce)*q;
- const cost=cc+cutC,mgn=cost*(1+mg/100),calcMin=Math.max(mgn,S.min),rnd=N(it.rnd),calcPrice=ru(calcMin,rnd);
+ const lp=it.loops,np=lp?lp.length:0,cr=cutRateFor(m,t),cutC=((lp?(it.cutLen||0)/1000:0)*cr.rate+np*cr.pierce)*q;
+ const finArea=area*2*q,finC=N(fi.a)>0?Math.max(N(fi.a)*finArea,N(fi.m)):0;
+ const bends=Math.max(0,Math.round(N(it.bends))),bendC=bends>0?N(S.bendSetup)+N(S.bendEach)*bends*q:0;
+ const lab=(it.lab||[]).map(l=>{const L=S.labour.find(x=>x.id===l.id),rt=L?N(L.r):N(l.r),h=N(l.h);return{n:L?L.n:(l.n||'Labour'),h,r:rt,cost:h*rt,missing:!L}}),labC=lab.reduce((a,l)=>a+l.cost,0);
+ const cost=cc+cutC+finC+bendC+labC,mgn=cost*(1+mg/100),calcMin=Math.max(mgn,S.min),rnd=N(it.rnd),calcPrice=ru(calcMin,rnd);
  const pv=String(it.pv==null?'':it.pv).trim(),manual=!!it.pm&&pv!=='',price=manual?N(pv):calcPrice;
- return{m,fi,cx,shI,t,q,w,h,gap,edge,basis,net,sheetBasis,fit,sheetKg,pkg,kg,tot,sheetsUsed,fallback,sb,mc,fc,cc,cutC,cost,mgn,calcMin,rnd,calcPrice,manual,price,np,
+ return{m,fi,cx,shI,t,q,w,h,gap,edge,basis,net,sheetBasis,fit,sheetKg,pkg,kg,tot,sheetsUsed,fallback,sb,mc,fc,cc,cutC,cr,finArea,finC,bends,bendC,lab,labC,cost,mgn,calcMin,rnd,calcPrice,manual,price,np,
   matN:m.n,finN:fi.n,cpxN:cx.n,sheetN:shI.n,sheetsNeeded:fit.n>0?Math.ceil(q/fit.n):0};
 }
 function itemWarns(it,r){
@@ -547,7 +588,11 @@ function itemWarns(it,r){
  if(r.net||it.loops){const op=r.net?N(it.open):(it.openPct||0);
   if(op<3)W.push('Open area is only '+op.toFixed(1)+'%. Check the threshold, drawing or the open area %.');
   else if(op>85)W.push('Open area is very high ('+op.toFixed(1)+'%). Check the threshold, drawing or the open area %.')}
- if((S.cutRate>0||S.pierce>0)&&!(it.loops&&it.loops.length))W.push('Cutting rates are on, but there is no trace or DXF, so NO cutting charge is included.');
+ if((r.cr.rate>0||r.cr.pierce>0)&&!(it.loops&&it.loops.length))W.push('Cutting rates are on, but there is no trace or DXF, so NO cutting charge is included.');
+ if(r.cr.low)W.push('No cutting rate for '+r.t+' mm '+r.matN+'. The '+r.cr.rowT+' mm rate was used. Check the cutting rates in Settings.');
+ if(N(r.fi.a)>0&&N(r.fi.f)!==1)W.push('Finish "'+r.fi.n+'" has both a cost factor and a price per m2. Set the factor to 1 or the m2 price to 0, or it is charged twice.');
+ if(r.bends>0&&!(N(S.bendSetup)>0||N(S.bendEach)>0))W.push('Bends are entered, but no bending prices are set in Settings.');
+ r.lab.forEach(l=>{if(l.missing)W.push('Labour type "'+l.n+'" is no longer in Settings. Its last rate (R'+r1(l.r)+'/h) was used.');if(l.h>0&&l.r<=0)W.push('Labour "'+l.n+'" has hours but a rate of R0. Set the rate in Settings.')});
  if(r.price<=0)W.push('The price to charge is R0.');
  return W;
 }
@@ -555,6 +600,7 @@ function calc(){
  if(loading)return D;
  syncOut();
  items.forEach(it=>Object.keys(KINDS).forEach(k=>{if(!(it.ref&&it.ref[k])){const o=resolve(it,k).o;it.ref=Object.assign({},it.ref,{[k]:Object.assign({},o)})}}));
+ items.forEach(it=>(it.lab||[]).forEach(l=>{const L=S.labour.find(x=>x.id===l.id);if(L){l.n=L.n;l.r=L.r}}));
  const n=items.length,mg=N($('mg').value),rs=items.map(it=>priceItem(it,mg)),r=rs[cur];
  const{m,fi,cx,shI,fit,w,h,t,q,gap,edge,basis,net,fallback,sb,sheetsUsed,kg,tot,mc,fc,cc,cutC,mgn,calcMin,rnd,calcPrice,manual,price,np}=r;
  $('openWrap').hidden=!net;
@@ -592,7 +638,10 @@ function calc(){
  <tr><td>Material @ ${R(m.r)}/kg</td><td>${R(mc)}</td></tr>
  <tr><td>${esc(fi.n)} (\u00d7${fi.f})</td><td>${R(fc-mc)}</td></tr>
  <tr><td>${esc(cx.n)} (\u00d7${cx.f})</td><td>${R(cc-fc)}</td></tr>
- ${cutC>0?`<tr><td>Cut length / pierces</td><td>${R(cutC)}</td></tr>`:''}
+ ${cutC>0?`<tr><td>Cutting @ R${r1(r.cr.rate)}/m + R${r1(r.cr.pierce)}/pierce${r.cr.note?' ('+esc(r.cr.note)+')':''}</td><td>${R(cutC)}</td></tr>`:''}
+ ${r.finC>0?`<tr><td>${esc(fi.n)} area charge (${r.finArea.toFixed(2)} m2)</td><td>${R(r.finC)}</td></tr>`:''}
+ ${r.bendC>0?`<tr><td>Bending (${r.bends} per panel, incl. setup)</td><td>${R(r.bendC)}</td></tr>`:''}
+ ${r.lab.filter(l=>l.cost>0).map(l=>`<tr><td>${esc(l.n)} (${l.h} h @ R${r1(l.r)})</td><td>${R(l.cost)}</td></tr>`).join('')}
  <tr><td>Margin ${mg}%</td><td>${R(mgn-r.cost)}</td></tr>
  ${S.min>mgn?`<tr><td>Minimum charge applied</td><td>${R(S.min-mgn)}</td></tr>`:''}
  ${calcPrice-calcMin>0.004?`<tr><td>Rounded up to nearest R${rnd}</td><td>${R(calcPrice-calcMin)}</td></tr>`:''}
@@ -1062,6 +1111,8 @@ async function drawDoc(q,kind,vis,H,bh){
    rows=[['Material',d.matN],['Thickness',d.t+' mm'],['Panel size',d.w+' \u00d7 '+d.h+' mm'],['Quantity',String(d.q)],['Finish',d.finN],['Sheet size',d.sheetN],
     ['Panels per sheet',fi&&fi.n>0?fi.n+(fi.rot?' (turned 90\u00b0)':''):'does not fit'],['Sheets to cut',fi&&fi.n>0?String(d.sheetsNeeded):'-'],['Weight per panel',(d.pkg||0).toFixed(1)+' kg']];
    if(it.loops&&it.loops.length)rows.push(['Cut length / pierces per panel',((it.cutLen||0)/1000).toFixed(2)+' m / '+it.loops.length]);
+   if(d.bends>0)rows.push(['Bends per panel',String(d.bends)]);
+   (d.lab||[]).filter(l=>l.h>0).forEach(l=>rows.push([l.n+' (hours)',String(l.h)]));
   }else{
    const pw=d.pkg!=null?d.pkg*d.q:d.tot;
    rows=[['Material',d.matN],['Thickness',d.t+' mm'],['Panel size',d.w+' \u00d7 '+d.h+' mm'],['Quantity',String(d.q)],['Finish',d.finN],['Approx. panel weight',pw.toFixed(1)+' kg']];
@@ -1290,7 +1341,7 @@ async function loadItem(){
  Object.keys(KINDS).forEach(fillSel);
  $('basis').value=s.basis;$('open').value=s.open;$('gap').value=s.gap;$('edge').value=s.edge;$('rnd').value=s.rnd;
  priceManual=!!s.pm;$('price').value=s.pm?s.pv:'';
- $('thr').value=128;$('shade').checked=!!s.shade;$('metalDark').value=s.md||'1';$('minA').value=s.minA||'4';
+ $('thr').value=128;$('shade').checked=!!s.shade;$('metalDark').value=s.md||'1';$('minA').value=s.minA||'4';$('bends').value=s.bends||'0';renderLab();
  $('incPrev').checked=s.incPrev!==false;$('incPrev2').checked=s.incPrev2!==false;
  try{
   if(s.photo){
@@ -1316,7 +1367,7 @@ async function addItem(){if(loading)return;leaveItem();const p=items[cur];
  items.push(newItem(Object.assign({w:'',h:''},carry(p,['mat','t','fin','cpx','basis','sheet','gap','edge','rnd']))));
  cur=items.length-1;await loadItem();scrollEd()}
 async function dupItem(){if(loading)return;leaveItem();const p=items[cur];
- const c=Object.assign({},p,{name:p.name&&p.name.trim()?p.name.trim()+' (copy)':'',corners:p.corners?p.corners.map(a=>a.slice()):null,calc:null});
+ const c=Object.assign({},p,{name:p.name&&p.name.trim()?p.name.trim()+' (copy)':'',corners:p.corners?p.corners.map(a=>a.slice()):null,lab:(p.lab||[]).map(l=>Object.assign({},l)),calc:null});
  items.splice(cur+1,0,c);cur=cur+1;await loadItem();scrollEd()}
 async function delItem(){if(loading)return;
  if(items.length<2){alert('A quote needs at least one item. To start over, tap + New.');return}
@@ -1374,7 +1425,7 @@ let cleanSig=null,draftReady=false,draftT=null,ddb=null;
 function sig(){
  return JSON.stringify([HEAD.map(i=>String($(i).value)),extras.map(e=>[e.d,String(e.a),!!e.neg]),
   items.map(it=>[it.name,it.w,it.h,it.t,it.q,it.mat,it.fin,it.cpx,it.sheet,it.basis,it.open,it.gap,it.edge,it.rnd,!!it.pm,it.pm?it.pv:'',it.src,(it.photo||'').length,
-   it.corners?it.corners.map(c=>c.map(v=>v.toFixed(3))):null,it.thr,it.md,it.shade,it.minA,it.incPrev,it.incPrev2,it.dxfName,it.loops?it.loops.length:0,Math.round(it.cutLen||0)])]);
+   it.corners?it.corners.map(c=>c.map(v=>v.toFixed(3))):null,it.thr,it.md,it.shade,it.minA,it.incPrev,it.incPrev2,it.dxfName,it.bends,JSON.stringify(it.lab||[]),it.loops?it.loops.length:0,Math.round(it.cutLen||0)])]);
 }
 function markClean(){syncOut();cleanSig=sig();queueDraft()}
 const isDirty=()=>{if(cleanSig===null)return false;flushTrace();syncOut();return sig()!==cleanSig};
